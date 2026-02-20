@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineAI - Film Intelligence Platform</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    
+    <!-- Header -->
+    <header class="header-nav">
+        <div class="container-fluid px-4">
+            <div class="d-flex align-items-center justify-content-between py-3">
+                <div>
+                    <h1 class="brand-title mb-0">CineAI</h1>
+                    <p class="brand-subtitle mb-0">Film Box Office Intelligence</p>
+                </div>
+                <div class="header-badge">AI-Powered</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <div class="container-fluid px-4 py-4">
+            <div class="row g-4">
+                <!-- Input Form -->
+                <div class="card input-card slide-up">
+                    <h2 class="card-title">Film Details</h2>
+                    <form id="filmForm">
+                        <div class="form-group">
+                            <label>Budget ($)</label>
+                            <input type="number" id="budget" min="100000" value="50000000" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Expected Popularity Score</label>
+                            <input type="number" id="popularity" min="0" step="0.1" value="60" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Runtime (minutes)</label>
+                            <input type="number" id="runtime" min="60" value="120" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>TMDB Vote Average (0-10)</label>
+                            <input type="range" id="vote_average" min="0" max="10" step="0.1" value="7.0">
+                            <span class="range-value" id="vote_average_value">7.0</span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>IMDb Rating (0-10)</label>
+                            <input type="range" id="imdb_rating" min="0" max="10" step="0.1" value="7.0">
+                            <span class="range-value" id="imdb_rating_value">7.0</span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Meta Score (0-100)</label>
+                            <input type="range" id="meta_score" min="0" max="100" step="1" value="70">
+                            <span class="range-value" id="meta_score_value">70</span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Release Year</label>
+                            <input type="number" id="release_year" min="1980" max="2035" value="2025" required>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary">
+                            <span class="btn-text">Predict Box Office</span>
+                            <span class="btn-loader" style="display: none;"></span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Results Panel -->
+                <div class="card results-card slide-up-delay" id="resultsCard" style="opacity: 0;">
+                    <h2 class="card-title">🏆 Box Office Analysis</h2>
+                    
+                    <div class="result-section">
+                        <h3>� Financial Forecast</h3>
+                        
+                        <!-- ROI Display -->
+                        <div class="roi-display">
+                            <div class="roi-number" id="roiValue">--</div>
+                            <div class="roi-label">Expected ROI</div>
+                            <div class="roi-range" id="roiRange" style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.5rem;">Range: -- to --</div>
+                            <div class="adjustment-note" id="adjustmentNote" style="display: none;"></div>
+                        </div>
+                        
+                        <!-- Scenario Forecasts -->
+                        <div style="background: linear-gradient(135deg, rgba(255, 215, 0, 0.05), rgba(220, 20, 60, 0.03)); border: 2px solid rgba(255, 215, 0, 0.2); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.5rem;">
+                            <h4 style="color: var(--text-gold); font-size: 0.95rem; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 1px; font-family: 'Inter', sans-serif;">📊 Scenario Modeling</h4>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem;">
+                                <div style="text-align: center; padding: 0.75rem; background: rgba(239, 68, 68, 0.1); border-radius: 8px; border: 1px solid rgba(239, 68, 68, 0.3);">
+                                    <div style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem; font-family: 'Inter', sans-serif;">Conservative</div>
+                                    <div style="font-size: 1.25rem; font-weight: 700; color: #ef4444;" id="conservativeROI">--x</div>
+                                    <div style="font-size: 0.7rem; color: var(--text-secondary); margin-top: 0.25rem;" id="conservativeRev">$--</div>
+                                </div>
+                                <div style="text-align: center; padding: 0.75rem; background: rgba(59, 130, 246, 0.1); border-radius: 8px; border: 1px solid rgba(59, 130, 246, 0.3);">
+                                    <div style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem; font-family: 'Inter', sans-serif;">Expected</div>
+                                    <div style="font-size: 1.25rem; font-weight: 700; color: #3b82f6;" id="expectedROI">--x</div>
+                                    <div style="font-size: 0.7rem; color: var(--text-secondary); margin-top: 0.25rem;" id="expectedRev">$--</div>
+                                </div>
+                                <div style="text-align: center; padding: 0.75rem; background: rgba(16, 185, 129, 0.1); border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.3);">
+                                    <div style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem; font-family: 'Inter', sans-serif;">Optimistic</div>
+                                    <div style="font-size: 1.25rem; font-weight: 700; color: #10b981;" id="optimisticROI">--x</div>
+                                    <div style="font-size: 0.7rem; color: var(--text-secondary); margin-top: 0.25rem;" id="optimisticRev">$--</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Financial Metrics Grid -->
+                        <div class="financial-grid" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                            <div class="metric-box">
+                                <div class="metric-label">Predicted Revenue</div>
+                                <div class="metric-value" id="revenueValue">$--</div>
+                                <div class="metric-range" id="revenueRange">$-- to $--</div>
+                            </div>
+                            <div class="metric-box">
+                                <div class="metric-label">Expected Profit</div>
+                                <div class="metric-value" id="profitValue">$--</div>
+                                <div class="metric-sublabel">Break-even: <span id="breakEven">$--</span></div>
+                            </div>
+                            <div class="metric-box">
+                                <div class="metric-label">Break-Even Probability</div>
+                                <div class="metric-value" id="breakEvenProb" style="font-size: 1.5rem;">--</div>
+                                <div class="metric-sublabel">Likelihood of profitability</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Performance Tier & Risk Assessment -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div class="success-badge" id="successBadge" style="text-align: center;">
+                                <span id="successCategory">-</span>
+                            </div>
+                            <div class="success-badge" id="riskBadge" style="text-align: center;">
+                                <span id="riskLabel">-</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="result-section">
+                        <h3>� Distribution Strategy</h3>
+                        <div class="strategy-box" id="strategyBox">
+                            <div class="strategy-title" id="strategy">-</div>
+                            <div class="strategy-desc" id="strategyDesc">-</div>
+                            <div class="cluster-info">
+                                Market Segment: <strong>Cluster <span id="cluster">-</span></strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>🎬 Powered by Machine Learning | CineAI © 2026 🎥</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script src="{{ url_for('static', filename='js/particles-config.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

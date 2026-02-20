@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineAI - Film Box Office Intelligence</title>
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style_new.css') }}">
+</head>
+<body>
+    
+    <!-- Header -->
+    <header class="top-header">
+        <div class="container-fluid px-4">
+            <div class="d-flex align-items-center justify-content-between py-3">
+                <div>
+                    <h1 class="brand-logo mb-0">CineAI</h1>
+                    <p class="brand-tagline mb-0">Film Box Office Intelligence Platform</p>
+                </div>
+                <span class="ai-badge">AI-POWERED</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard-container">
+        <div class="container-fluid px-4 py-4">
+            <div class="row g-4">
+                
+                <!-- Left Column: Input Form -->
+                <div class="col-lg-5">
+                    <div class="glass-card">
+                        <h2 class="section-title">Film Parameters</h2>
+                        
+                        <form id="filmForm">
+                            <!-- Budget -->
+                            <div class="form-field">
+                                <label>Production Budget</label>
+                                <input type="number" class="form-input" id="budget" min="100000" value="50000000" required>
+                            </div>
+                            
+                            <!-- Popularity -->
+                            <div class="form-field">
+                                <label>Popularity Score (0-100)</label>
+                                <input type="number" class="form-input" id="popularity" min="0" step="0.1" value="60" required>
+                            </div>
+                            
+                            <!-- Runtime -->
+                            <div class="form-field">
+                                <label>Runtime (minutes)</label>
+                                <input type="number" class="form-input" id="runtime" min="60" value="120" required>
+                            </div>
+                            
+                            <!-- TMDB Rating -->
+                            <div class="form-field">
+                                <label>TMDB Vote Average</label>
+                                <div class="slider-container">
+                                    <input type="range" class="form-slider" id="vote_average" min="0" max="10" step="0.1" value="7.0">
+                                    <span class="slider-value" id="vote_average_value">7.0</span>
+                                </div>
+                            </div>
+                            
+                            <!-- IMDb Rating -->
+                            <div class="form-field">
+                                <label>IMDb Rating</label>
+                                <div class="slider-container">
+                                    <input type="range" class="form-slider" id="imdb_rating" min="0" max="10" step="0.1" value="7.0">
+                                    <span class="slider-value" id="imdb_rating_value">7.0</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Meta Score -->
+                            <div class="form-field">
+                                <label>Metacritic Score</label>
+                                <div class="slider-container">
+                                    <input type="range" class="form-slider" id="meta_score" min="0" max="100" step="1" value="70">
+                                    <span class="slider-value" id="meta_score_value">70</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Release Year -->
+                            <div class="form-field">
+                                <label>Release Year</label>
+                                <input type="number" class="form-input" id="release_year" min="1980" max="2035" value="2025" required>
+                            </div>
+                            
+                            <!-- Submit Button -->
+                            <button type="submit" class="predict-btn">
+                                <span class="btn-text">Analyze Box Office Potential</span>
+                                <span class="btn-loader" style="display: none;">
+                                    <span class="spinner-border spinner-border-sm" role="status"></span>
+                                </span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Right Column: Results -->
+                <div class="col-lg-7">
+                    <div class="glass-card results-panel" id="resultsCard" style="opacity: 0; transform: translateY(20px);">
+                        <h2 class="section-title">Financial Analysis</h2>
+                        
+                        <!-- Netflix-Style Tabs -->
+                        <ul class="nav nav-tabs custom-tabs mb-4" id="analysisTabs" role="tablist">
+                            <li class="nav-item">
+                                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#financial" role="tab">
+                                    📊 Financial Overview
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#strategy" role="tab">
+                                    🎯 Strategy Insights
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#risk" role="tab">
+                                    ⚠️ Risk Analysis
+                                </button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content animated-tab-content">
+                            
+                            <!-- Financial Overview Tab -->
+                            <div class="tab-pane fade show active tab-animate" id="financial" role="tabpanel">
+                                <!-- ROI Hero Section -->
+                                <div class="roi-hero">
+                                    <div class="roi-main-number" id="roiValue">--</div>
+                                    <div class="roi-subtitle">Expected Return on Investment</div>
+                                    <div class="roi-confidence" id="roiRange">Range: -- to --</div>
+                                </div>
+                                
+                                <!-- Scenario Cards -->
+                                <div class="scenario-section">
+                                    <h3 class="subsection-title">Scenario Modeling</h3>
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <div class="scenario-card scenario-conservative">
+                                                <div class="scenario-label">Conservative</div>
+                                                <div class="scenario-roi" id="conservativeROI">--x</div>
+                                                <div class="scenario-revenue" id="conservativeRev">$--</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="scenario-card scenario-expected">
+                                                <div class="scenario-label">Expected</div>
+                                                <div class="scenario-roi" id="expectedROI">--x</div>
+                                                <div class="scenario-revenue" id="expectedRev">$--</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="scenario-card scenario-optimistic">
+                                                <div class="scenario-label">Optimistic</div>
+                                                <div class="scenario-roi" id="optimisticROI">--x</div>
+                                                <div class="scenario-revenue" id="optimisticRev">$--</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Financial Metrics -->
+                                <div class="metrics-section">
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <div class="metric-card">
+                                                <div class="metric-label">Predicted Revenue</div>
+                                                <div class="metric-value" id="revenueValue">$--</div>
+                                                <div class="metric-range" id="revenueRange">$-- to $--</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="metric-card">
+                                                <div class="metric-label">Expected Profit</div>
+                                                <div class="metric-value" id="profitValue">$--</div>
+                                                <div class="metric-sublabel">Break-even: <span id="breakEven">$--</span></div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="metric-card">
+                                                <div class="metric-label">Break-Even Probability</div>
+                                                <div class="metric-value" id="breakEvenProb">--</div>
+                                                <div class="metric-sublabel">Profitability likelihood</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Strategy Insights Tab -->
+                            <div class="tab-pane fade tab-animate" id="strategy" role="tabpanel">
+                                <!-- Distribution Strategy -->
+                                <div class="strategy-section" style="margin-bottom: 0;">
+                                    <h3 class="subsection-title">Distribution Strategy</h3>
+                                    <div class="strategy-card">
+                                        <div class="strategy-name" id="strategy">Hybrid Release Strategy</div>
+                                        <div class="strategy-description" id="strategyDesc">Strategic recommendation based on financial forecast</div>
+                                        <div class="strategy-cluster">
+                                            Market Segment: <strong>Cluster <span id="cluster">--</span></strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Risk Analysis Tab -->
+                            <div class="tab-pane fade tab-animate" id="risk" role="tabpanel">
+                                <!-- Assessment Badges -->
+                                <div class="assessment-section">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <div class="assessment-badge" id="successBadge">
+                                                <span id="successCategory">Performance Tier</span>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="assessment-badge" id="riskBadge">
+                                                <span id="riskLabel">Risk Assessment</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </main>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Main JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    
+</body>
+</html>
